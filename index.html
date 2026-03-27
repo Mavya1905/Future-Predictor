@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Future Predictor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 20px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+}
+
+.option {
+    background: rgba(255,255,255,0.2);
+    padding: 12px;
+    margin: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.option:hover {
+    background: #00c6ff;
+    color: black;
+    transform: scale(1.05);
+}
+
+.fade {animation: fade 0.4s ease;}
+@keyframes fade {
+    from {opacity:0; transform:translateX(30px);}
+    to {opacity:1; transform:translateX(0);}
+}
+
+.bar {height: 10px; background: white; border-radius: 10px;}
+.fill {height: 100%; background: #00c6ff;}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #00c6ff;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.badge {
+    display:inline-block;
+    padding:6px 12px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.2);
+    margin:8px;
+}
+
+input {
+    padding:10px;
+    margin:10px;
+    border-radius:10px;
+    border:none;
+    width:80%;
+}
+
+.footer {
+    margin-top:20px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🚀 Future Predictor</h1>
+<div id="quiz"></div>
+<div class="footer">Made by <b>The Great Mavya Patel</b></div>
+</div>
+
+<script>
+
+let userName="", userAge="";
+let finalTopThree=[], finalPersonality="", finalSuggestion="";
+
+const questions = [
+{q:"What do you enjoy most?",options:[
+{text:"Coding",type:"tech",vibe:"intro"},
+{text:"Business ideas",type:"business",vibe:"extro"},
+{text:"Drawing",type:"creative",vibe:"intro"},
+{text:"Experiments",type:"science",vibe:"intro"},
+{text:"Sports",type:"sports",vibe:"extro"},
+{text:"Helping people",type:"social",vibe:"extro"},
+{text:"Gaming",type:"gaming",vibe:"intro"}]},
+
+{q:"Your favorite activity?",options:[
+{text:"Building apps",type:"tech",vibe:"intro"},
+{text:"Selling",type:"business",vibe:"extro"},
+{text:"Designing",type:"creative",vibe:"intro"},
+{text:"Research",type:"science",vibe:"intro"},
+{text:"Training",type:"sports",vibe:"extro"},
+{text:"Teaching",type:"social",vibe:"extro"},
+{text:"Streaming",type:"gaming",vibe:"extro"}]},
+
+{q:"Pick a hobby",options:[
+{text:"Programming",type:"tech",vibe:"intro"},
+{text:"Trading",type:"business",vibe:"extro"},
+{text:"Photography",type:"creative",vibe:"intro"},
+{text:"Science projects",type:"science",vibe:"intro"},
+{text:"Gym",type:"sports",vibe:"extro"},
+{text:"Volunteering",type:"social",vibe:"extro"},
+{text:"Esports",type:"gaming",vibe:"intro"}]},
+
+{q:"What motivates you?",options:[
+{text:"Innovation",type:"tech",vibe:"intro"},
+{text:"Money",type:"business",vibe:"extro"},
+{text:"Creativity",type:"creative",vibe:"intro"},
+{text:"Discovery",type:"science",vibe:"intro"},
+{text:"Winning",type:"sports",vibe:"extro"},
+{text:"Helping others",type:"social",vibe:"extro"},
+{text:"Fun",type:"gaming",vibe:"extro"}]},
+
+{q:"Dream goal?",options:[
+{text:"Engineer",type:"tech",vibe:"intro"},
+{text:"Entrepreneur",type:"business",vibe:"extro"},
+{text:"Designer",type:"creative",vibe:"intro"},
+{text:"Scientist",type:"science",vibe:"intro"},
+{text:"Athlete",type:"sports",vibe:"extro"},
+{text:"Doctor",type:"social",vibe:"extro"},
+{text:"Gamer",type:"gaming",vibe:"intro"}]},
+
+{q:"What do you watch most?",options:[
+{text:"Tech videos",type:"tech",vibe:"intro"},
+{text:"Business podcasts",type:"business",vibe:"extro"},
+{text:"Art content",type:"creative",vibe:"intro"},
+{text:"Science shows",type:"science",vibe:"intro"},
+{text:"Sports",type:"sports",vibe:"extro"},
+{text:"Motivation",type:"social",vibe:"extro"},
+{text:"Gaming streams",type:"gaming",vibe:"intro"}]},
+
+{q:"Your strength?",options:[
+{text:"Logic",type:"tech",vibe:"intro"},
+{text:"Leadership",type:"business",vibe:"extro"},
+{text:"Creativity",type:"creative",vibe:"intro"},
+{text:"Analysis",type:"science",vibe:"intro"},
+{text:"Fitness",type:"sports",vibe:"extro"},
+{text:"Empathy",type:"social",vibe:"extro"},
+{text:"Reaction speed",type:"gaming",vibe:"intro"}]},
+
+{q:"What excites you the most?",options:[
+{text:"Building something new",type:"tech",vibe:"intro"},
+{text:"Starting a business",type:"business",vibe:"extro"},
+{text:"Creating art",type:"creative",vibe:"intro"},
+{text:"Discovering new facts",type:"science",vibe:"intro"},
+{text:"Competing",type:"sports",vibe:"extro"},
+{text:"Helping society",type:"social",vibe:"extro"},
+{text:"Winning games",type:"gaming",vibe:"intro"}]}
+];
+
+let current=0;
+let scores={tech:0,business:0,creative:0,science:0,sports:0,social:0,gaming:0};
+let vibeScore={intro:0,extro:0};
+
+function showStart(){
+document.getElementById("quiz").innerHTML=`
+<h2>Enter Your Details</h2>
+<input id="name" placeholder="Name"><br>
+<input id="age" type="number" placeholder="Age"><br>
+<button onclick="startQuiz()">Start</button>`;
+}
+
+function startQuiz(){
+userName=document.getElementById("name").value;
+userAge=document.getElementById("age").value;
+if(!userName||!userAge){alert("Enter details");return;}
+current=0;
+scores={tech:0,business:0,creative:0,science:0,sports:0,social:0,gaming:0};
+vibeScore={intro:0,extro:0};
+loadQuestion();
+}
+
+function loadQuestion(){
+if(current>=questions.length){showResult();return;}
+let q=questions[current];
+let html=`<div class="fade"><h3>Q ${current+1}/${questions.length}</h3><p>${q.q}</p>`;
+q.options.forEach(opt=>{
+html+=`<div class="option" onclick="selectOption('${opt.type}','${opt.vibe}')">${opt.text}</div>`;
+});
+html+=`</div>`;
+document.getElementById("quiz").innerHTML=html;
+}
+
+function selectOption(type,vibe){
+scores[type]++;
+vibeScore[vibe]++;
+current++;
+loadQuestion();
+}
+
+function generateSuggestion(top){
+const map={
+tech:"You should go into Technology field like Software Development, AI, or Engineering.",
+business:"You should go into Business field like Entrepreneurship, Marketing or Finance.",
+creative:"You should go into Creative field like Design, Art or Content Creation.",
+science:"You should go into Science & Research field.",
+sports:"You should go into Sports & Fitness field.",
+social:"You should go into Medical or Teaching field.",
+gaming:"You should go into Gaming, Streaming or Game Development."
+};
+return map[top];
+}
+
+function showResult(){
+let total=Object.values(scores).reduce((a,b)=>a+b,0);
+let sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+
+let personality=vibeScore.intro>vibeScore.extro?'INTROVERT':'EXTROVERT';
+finalPersonality=personality;
+
+let html=`<h2>${userName}'s Result</h2>`;
+html+=`<div class="badge">Age: ${userAge}</div>`;
+html+=`<div class="badge">${personality}</div>`;
+
+finalTopThree=[];
+
+for(let i=0;i<3;i++){
+let type=sorted[i][0];
+let percent=Math.round((sorted[i][1]/total)*100);
+finalTopThree.push({type,percent});
+html+=`<p>#${i+1} ${type.toUpperCase()} - ${percent}%</p>
+<div class="bar"><div class="fill" style="width:${percent}%"></div></div>`;
+}
+
+finalSuggestion=generateSuggestion(finalTopThree[0].type);
+html+=`<h3>💡 Career Suggestion</h3><p>${finalSuggestion}</p>`;
+
+let share=`https://wa.me/?text=My Result: ${userName}, ${personality}`;
+html+=`<a href="${share}" target="_blank"><button>📤 Share WhatsApp</button></a>`;
+html+=`<br><button onclick="downloadPDF()">📄 Download PDF</button>`;
+html+=`<br><button onclick="showStart()">Restart</button>`;
+
+document.getElementById("quiz").innerHTML=html;
+}
+
+function downloadPDF(){
+const { jsPDF } = window.jspdf;
+let doc=new jsPDF();
+
+doc.setFontSize(20);
+doc.text("Future Predictor Report",20,20);
+
+doc.setFontSize(12);
+doc.text(`Name: ${userName}`,20,40);
+doc.text(`Age: ${userAge}`,20,50);
+doc.text(`Personality: ${finalPersonality}`,20,60);
+
+let y=75;
+doc.text("Top Careers:",20,y);
+y+=10;
+
+finalTopThree.forEach((c,i)=>{
+doc.text(`#${i+1} ${c.type.toUpperCase()} - ${c.percent}%`,25,y);
+y+=10;
+});
+
+y+=10;
+doc.text("Suggestion:",20,y);
+y+=10;
+doc.text(finalSuggestion,20,y,{maxWidth:160});
+
+doc.setFontSize(10);
+doc.text("This website is made by Mavya Patel",20,280);
+
+doc.save("Future_Report.pdf");
+}
+
+showStart();
+
+</script>
+
+</body>
+</html>
